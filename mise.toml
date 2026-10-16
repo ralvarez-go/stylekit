@@ -1,0 +1,10 @@
+[tools]
+"go:golang.org/x/tools/cmd/deadcode" = "0.51.0"
+go = "1.27.1"
+task = "3.52.0"
+golangci-lint = "2.14.0"
+# Built from source (go: backend) so the binary matches the toolchain Go: the
+# prebuilt github: release is compiled with an older Go and refuses go 1.27 directives.
+"go:github.com/dkorunic/betteralign/cmd/betteralign" = "0.15.1"
+"go:golang.org/x/tools/cmd/goimports" = "0.48.0"
+trivy = "0.72.0"

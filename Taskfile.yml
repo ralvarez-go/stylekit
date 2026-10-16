@@ -1,0 +1,126 @@
+# https://taskfile.dev
+version: "3"
+
+vars:
+  PKGS: ./...
+
+tasks:
+  default:
+    desc: List available tasks
+    silent: true
+    cmds:
+      - task --list
+
+
+  # Development
+
+  build:
+    desc: Build all packages
+    cmd: go build {{.PKGS}}
+
+  test:
+    desc: Run all tests
+    cmd: go test -race -count=1 {{.PKGS}}
+
+  test:short:
+    desc: Run tests without -race (faster feedback loop)
+    cmd: go test -count=1 {{.PKGS}}
+
+  tidy:
+    desc: Tidy and verify go.mod / go.sum
+    cmds:
+      - go mod tidy
+      - go mod verify
+
+  # Verify every Go module resolves from an empty module cache. Downloads into a
+  # throwaway cache so a missing GOPRIVATE or git auth fails here, not on CI.
+  deps:check:
+    desc: Verify every Go module resolves from an empty module cache
+    env:
+      GOMODCACHE: '{{.ROOT_DIR}}/.task/modcheck'
+      GOFLAGS: -modcacherw
+    cmds:
+      - defer: go clean -modcache
+      - go clean -modcache
+      - go mod download
+
+
+  # Formatting
+
+  fmt:
+    desc: Format code with goimports (stdlib -> third-party -> local)
+    cmd: goimports -w -local github.com/ralvarezdev/stylekit .
+
+  # Linting
+
+  lint:
+    desc: "Run golangci-lint (Go 1.27 standards: memory alignment, enums, interfaces)"
+    cmd: golangci-lint run --config .golangci.yml
+
+  lint:fix:
+    desc: Run golangci-lint with auto-fix (formatters only)
+    cmd: golangci-lint run --config .golangci.yml --fix
+
+  lint:doccheck:
+    desc: Check exported doc-comment coverage (separate config)
+    cmd: golangci-lint run --config .golangci.doccheck.yml
+
+
+
+  modernize:
+    desc: "Modernize code to Go 1.27 stdlib APIs (go fix + modernizers)"
+    cmd: go fix -mod=mod ./...
+
+  # Field alignment
+
+  align:check:
+    desc: Report struct field alignment issues without modifying files.
+    cmd: betteralign ./...
+
+  align:fix:
+    desc: Reorder struct fields for optimal memory alignment.
+    cmd: betteralign -apply ./...
+
+  # Security Scanning Tasks
+
+  scan:fs:
+    desc: Scan filesystem for vulnerabilities in dependencies
+    cmds:
+      - trivy fs --scanners vuln .
+
+  scan:secrets:
+    desc: Scan filesystem for leaked secrets
+    cmds:
+      - trivy fs --scanners secret .
+
+  scan:
+    desc: Run all Trivy security scans (vulnerabilities + secrets)
+    cmds:
+      - task: scan:fs
+      - task: scan:secrets
+
+  # Release
+
+  tag:
+    desc: "Tag and push a release (e.g. task tag VERSION=0.1.0)"
+    requires:
+      vars: [VERSION]
+    vars:
+      TAG: v{{.VERSION}}
+    cmds:
+      - platforms: [windows]
+        cmd: pwsh -NoProfile -Command "if ('{{.VERSION}}' -notmatch '^\d+\.\d+\.\d+$') { Write-Error 'Invalid version {{.VERSION}} — expected X.Y.Z'; exit 1 }"
+      - platforms: [linux, darwin]
+        cmd: echo '{{.VERSION}}' | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+$' || { echo "Invalid version {{.VERSION}} — expected X.Y.Z"; exit 1; }
+      - git tag -m "{{.TAG}}" {{.TAG}}
+      - git push origin {{.TAG}}
+
+  # Convenience
+
+  check:
+    desc: Run fmt -> align:fix -> lint -> scan (full pre-commit gate)
+    cmds:
+      - task: fmt
+      - task: align:fix
+      - task: lint
+      - task: scan

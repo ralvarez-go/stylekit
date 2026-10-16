@@ -1,0 +1,370 @@
+# yaml-language-server: $schema=https://golangci-lint.run/jsonschema/golangci.jsonschema.json
+# golangci-lint configuration for github.com/ralvarezdev/stylekit
+# Based on v2.5.0 best practices + Go 1.27 architecture recommendations
+# Last updated: 2026-07-06
+
+version: "2"
+
+run:
+  timeout: 5m
+  concurrency: 0 # Auto-detect CPU cores
+  tests: true
+  modules-download-mode: readonly
+  go: "1.27.1" # Match go.mod
+  relative-path-mode: gomod
+
+output:
+  formats:
+    text:
+      path: stdout
+      print-linter-name: true
+      colors: true
+  sort-order:
+    - severity
+    - linter
+    - file
+  show-stats: true
+
+formatters:
+  enable:
+    - goimports
+    - golines
+
+  settings:
+    goimports:
+      local-prefixes:
+        - github.com/ralvarezdev/stylekit
+
+    golines:
+      max-len: 120
+      shorten-comments: true
+
+  exclusions:
+    generated: lax
+
+linters:
+  enable:
+    # Essential Linters
+    - govet
+    - staticcheck
+    - unused
+    - goconst
+    - godoclint
+    - sloglint
+    - misspell
+
+    # Security Linters
+    - gosec
+    - bidichk
+
+    # Resource Management
+    - bodyclose
+    - sqlclosecheck
+    - rowserrcheck
+
+    # Error Handling Linters
+    - errorlint
+    - errcheck
+    - nilerr
+    - nilnil
+    - wrapcheck       # Ensure external package errors are wrapped with context
+    - forcetypeassert # Flag forced type assertions without ok check
+    - errname         # Enforce error naming convention (ErrFoo, not FooError)
+
+    # Code Quality
+    - dupl
+    - nestif
+    - ineffassign
+    - revive
+    - gocritic
+    - unconvert
+    - wastedassign
+    - usestdlibvars
+    - mnd              # Flag magic numbers (complements goconst for literals)
+    - prealloc         # Flag non-preallocated slices in loops (idiomatic performance)
+    - nolintlint       # Validate //nolint directives are specific
+    - makezero         # Catch unintended zero-length slice declarations
+
+    # Modernization — flags for i := 0; i < n; i++ → for i := range n, etc.
+    - modernize
+
+    # Context & Concurrency
+    - contextcheck
+    - noctx
+    - containedctx    # Prevent embedding context.Context in structs
+    - durationcheck   # Catch time.Second * 60 anti-pattern
+    - fatcontext      # Detect nested contexts in loops/closures
+
+    # Interface Design
+    - interfacebloat  # Enforce small interfaces (1-3 methods)
+    - ireturn         # Accept interfaces, return concrete types
+
+    # Declaration & Structure
+    - decorder        # Enforce const → var → type → func ordering
+
+    # OPTIONAL - Declaration & Structure (enable when refactoring)
+    # - gochecknoinits  # Flag init() functions (prefer constructors)
+    - exhaustive      # Force enum switch statements to cover all values
+
+    # Type Safety & Modern Go
+    # - forbidigo       # Ban map[string]any in favor of typed structs (disabled: too many false positives, enable scoped if needed)
+    - intrange        # Flag for i := 0; i < n; i++ where range n works (Go 1.22+)
+    - copyloopvar     # Flag redundant x := x copies (Go 1.22+ semantics fixed)
+    - perfsprint      # Suggest faster fmt.Sprintf/Errorf alternatives
+    - mirror          # Catch bytes/strings type mismatches; encourage idiomatic comparisons
+    - exptostd        # Flag golang.org/x/exp packages; prefer stdlib equivalents
+    - predeclared     # Prevent shadowing Go builtins
+
+    # OPTIONAL - Complexity Checks (enable when refactoring)
+    # - mnd             # Magic numbers (complements goconst for literals)
+    # - gocognit        # Cognitive complexity per function
+    # - maintidx        # Maintainability index per file
+
+    # Testing
+    - paralleltest    # Detect tests missing t.Parallel()
+    - thelper         # Ensure test helpers call t.Helper()
+    - tparallel       # Catch inappropriate t.Parallel() in subtests; prevent serialization bugs
+    - usetesting      # Replace deprecated testing helpers with modern stdlib equivalents
+
+    # OPTIONAL - Testing (if using testify)
+    # - testifylint
+
+    # OPTIONAL - Struct validation (scope to specific packages to reduce noise)
+    # - exhaustruct     # Incomplete struct literals (enable scoped to DTOs/configs)
+    # - tagliatelle     # Struct tag casing consistency (enable scoped to legacy-free areas)
+
+  settings:
+    govet:
+      disable:
+        - shadow  # Too noisy on intentional Go scoped shadowing patterns
+      enable:
+        - fieldalignment  # Detects suboptimal struct field ordering for alignment
+
+    errcheck:
+      check-type-assertions: true
+      check-blank: false
+      exclude-functions:
+        - io.Copy(*bytes.Buffer)
+        - io.Copy(os.Stdout)
+        - (*net/http.ResponseWriter).Write
+        - (*database/sql.Tx).Rollback
+        - (*excelize.File).NewSheet
+        - (*excelize.File).DeleteSheet
+        - (*excelize.File).SetCellValue
+        - (*excelize.File).SetCellStyle
+        - (*excelize.File).NewStyle
+        - strconv.Atoi  # Deliberate: defaults to 0 on invalid input
+        - io.WriteString  # Deliberate: response write failures are not actionable
+        - fmt.Fscan  # Deliberate: interactive CLI input
+        - fmt.Sscanf  # Deliberate: parsing with fallback
+        - encoding/json.Encoder.Encode  # Deliberate: best-effort JSON write
+        - viper.BindEnv  # Deliberate: config binding
+
+    staticcheck:
+      checks:
+        - "all"
+        - "-SA1019" # Deprecation warnings (noisy during refactoring)
+        - "-ST1000" # Package comment requirements
+        - "-ST1003" # Underscore naming (conflicts with protobuf)
+        - "-ST1016" # Receiver naming rules
+
+    goconst:
+      min-len: 3
+      min-occurrences: 3
+      ignore-string-values:
+        - "http.*"
+        - "^test.*"
+        - '.*\.proto$'
+        - "^true$"
+
+    godoclint:
+      default: basic
+      disable:
+        - require-pkg-doc
+
+    sloglint:
+      no-global: ""  # Disabled: codebase uses global slog pervasively
+      static-msg: true
+      key-naming-case: "snake"
+      forbidden-keys:
+        - time
+        - level
+        - msg
+        - source
+
+    misspell:
+      locale: US
+      mode: restricted
+      ignore-rules:
+        - referer
+        - kubernetes
+        - grpc
+        - protobuf
+
+    dupl:
+      threshold: 250
+
+    nestif:
+      min-complexity: 4
+
+    nilnil:
+      only-two: true
+      detect-opposite: true
+
+    gosec:
+      excludes:
+        - G104 # Duplicate of errcheck
+      includes:
+        - G201 # SQL injection
+        - G202 # SQL injection
+        - G204 # Command injection
+        - G301 # File permissions
+        - G302 # File permissions
+        - G304 # File inclusion
+        - G401 # Weak crypto
+        - G402 # TLS InsecureSkipVerify
+
+    errorlint:
+      errorf: true
+      asserts: true
+      comparison: true
+
+    revive:
+      rules:
+        # Error handling
+        - name: error-return
+        - name: error-strings
+        - name: error-naming
+
+        # Code quality
+        - name: if-return
+        - name: increment-decrement
+        - name: indent-error-flow
+        - name: superfluous-else
+        - name: unreachable-code
+
+        # Style
+        - name: var-naming
+        - name: range
+        - name: receiver-naming
+        - name: blank-imports
+        - name: context-as-argument
+        - name: dot-imports
+        - name: empty-block
+
+        # Disable noisy rules
+        - name: exported
+          disabled: true
+        - name: package-comments
+          disabled: true
+        - name: unused-parameter
+          disabled: true
+
+    gocritic:
+      enabled-tags:
+        - diagnostic
+        - style
+        - performance
+      disabled-checks:
+        - commentFormatting
+        - whyNoLint
+        - hugeParam
+        - rangeValCopy
+
+    mnd:
+      ignored-numbers:
+        - "0"
+        - "1"
+        - "2"
+        - "3"
+      checks:
+        - assign
+        - case
+        - condition
+        - argument
+
+    prealloc:
+      simple: true
+      range-loops: true
+      for-loops: true
+
+    decorder:
+      dec-order:
+        - const
+        - var
+        - type
+        - func
+      disable-dec-order-check: false
+      disable-init-func-first-check: false
+
+    interfacebloat:
+      max: 3  # Enforce small interfaces (1-3 methods, Go 1.27 idiom)
+
+    wrapcheck:
+      ignore-sigs:
+        - .Errorf(
+        - errors.New(
+        - errors.Unwrap(
+        - fmt.Errorf(
+        - fmt.Sprint(
+        - fmt.Sprintf(
+
+    paralleltest:
+      ignore-missing: false
+
+    nolintlint:
+      # A directive naming a linter that is not enabled suppresses nothing
+      # while still reading as deliberate — the exact failure mode that let a
+      # renamed linter leave a dozen directives inert. allow-unused: false
+      # makes nolintlint report any directive that is not suppressing anything.
+      allow-unused: false
+      allow-no-explanation: []
+      require-explanation: true
+      require-specific: true
+
+  exclusions:
+    warn-unused: true
+
+    presets:
+      - common-false-positives
+      - std-error-handling
+
+    rules:
+      # Test file exclusions
+      - path: '_test\.go'
+        linters:
+          - dupl
+          - errcheck
+          - nestif
+          - goconst
+          - gosec
+          - funlen
+          - gocyclo
+
+
+
+
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 50
+  uniq-by-line: true
+
+  # For gradual adoption on legacy codebases
+  # new-from-rev: HEAD
+  # new-from-merge-base: main
+
+severity:
+  default: error
+
+  rules:
+    # Informational linters
+    - linters:
+        - dupl
+        - goconst
+        - mnd
+      severity: info
+
+    # Security linters use their own severity
+    - linters:
+        - gosec
+      severity: "@linter"
