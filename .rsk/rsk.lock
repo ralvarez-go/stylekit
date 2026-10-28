@@ -11,3 +11,9 @@ version = 1
   version = "1.5.0"
   source = "registry"
   path = "/home/ralvarezdev/.config/rsk/cache/registry/repo-tooling-architect/1.5.0"
+
+[[skills]]
+  name = "go-architect"
+  version = "1.11.0"
+  source = "registry"
+  path = "/home/ralvarezdev/.config/rsk/cache/registry/go-architect/1.11.0"
