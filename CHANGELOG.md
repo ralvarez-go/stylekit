@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-10-31
+
+### Changed
+- **Breaking:** the module path is `go.ralvarez.dev/stylekit` (was `github.com/ralvarezdev/stylekit`); every import changes. Minor bump.
+
 ## [0.1.0] - 2026-10-16
 
 ### Added

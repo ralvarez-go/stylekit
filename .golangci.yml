@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=https://golangci-lint.run/jsonschema/golangci.jsonschema.json
-# golangci-lint configuration for github.com/ralvarezdev/stylekit
+# golangci-lint configuration for go.ralvarez.dev/stylekit
 # Based on v2.5.0 best practices + Go 1.27 architecture recommendations
 # Last updated: 2026-07-06
 
@@ -33,7 +33,7 @@ formatters:
   settings:
     goimports:
       local-prefixes:
-        - github.com/ralvarezdev/stylekit
+        - go.ralvarez.dev/stylekit
 
     golines:
       max-len: 120

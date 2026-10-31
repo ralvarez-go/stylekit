@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/ralvarezdev/stylekit"
+	"go.ralvarez.dev/stylekit"
 )
 
 // TestCheckFlagsEachRule writes one clean file and one violating file into a
