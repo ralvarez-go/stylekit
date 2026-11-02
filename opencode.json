@@ -6,6 +6,15 @@
     ".claude/skills/docs-architect/SKILL.md"
   ],
   "mcp": {
+    "rdk": {
+      "command": [
+        "rdk",
+        "mcp",
+        "--read-only"
+      ],
+      "enabled": true,
+      "type": "local"
+    },
     "rsk": {
       "command": [
         "rsk",
