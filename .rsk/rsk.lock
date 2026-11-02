@@ -14,12 +14,18 @@ version = 1
 
 [[skills]]
   name = "go-architect"
-  version = "1.12.0"
+  version = "1.14.0"
   source = "registry"
-  path = "/home/ralvarezdev/.config/rsk/cache/registry/go-architect/1.12.0"
+  path = "/home/ralvarezdev/.config/rsk/cache/registry/go-architect/1.14.0"
 
 [[skills]]
   name = "docs-architect"
   version = "1.1.0"
   source = "registry"
   path = "/home/ralvarezdev/.config/rsk/cache/registry/docs-architect/1.1.0"
+
+[[skills]]
+  name = "ci-cd-architect"
+  version = "1.2.0"
+  source = "registry"
+  path = "/home/ralvarezdev/.config/rsk/cache/registry/ci-cd-architect/1.2.0"
