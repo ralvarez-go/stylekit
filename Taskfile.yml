@@ -124,3 +124,11 @@ tasks:
       - task: align:fix
       - task: lint
       - task: scan
+
+  # ci.yml is workflow_dispatch only, so nothing runs on a billed GitHub-hosted
+  # runner. This is the same gate it runs, without Docker.
+  ci:local:
+    desc: Run the CI gate locally (fmt/lint/scan + tests)
+    cmds:
+      - task: check
+      - task: test
