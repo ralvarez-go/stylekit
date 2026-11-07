@@ -49,7 +49,7 @@ tasks:
 
   fmt:
     desc: Format code with goimports (stdlib -> third-party -> local)
-    cmd: goimports -w -local go.ralvarez.dev/stylekit .
+    cmd: goimports -w -local go.ralva.dev/stylekit .
 
   # Linting
 
