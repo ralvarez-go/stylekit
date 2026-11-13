@@ -13,7 +13,7 @@ import (
 func TestCheckFlagsEachRule(t *testing.T) {
 	t.Parallel()
 
-	dir := t.TempDir()
+	dir := newModule(t)
 	writeFile(t, dir, "clean.go", `package clean
 
 type Named struct {
@@ -68,7 +68,7 @@ func I(x int) int { return x }
 func TestCheckSkipsTestsAndGenerated(t *testing.T) {
 	t.Parallel()
 
-	dir := t.TempDir()
+	dir := newModule(t)
 	writeFile(t, dir, "a_test.go", "package a\n\nfunc T() { _ = struct{ X int }{} }\n")
 	writeFile(t, dir, "b.gen.go", "package b\n\nfunc G() { _ = struct{ X int }{} }\n")
 	writeFile(t, dir, "c.pb.go", "package c\n\nfunc P() { _ = struct{ X int }{} }\n")

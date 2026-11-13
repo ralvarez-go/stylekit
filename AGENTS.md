@@ -1,9 +1,9 @@
 # stylekit — agent guide
 
 The house Go style as a test gate: no anonymous structs, no `const` inside a
-function, and every function body multiline. It is one small package over
-`go/parser`, so an app's gate is a five-line test and needs no CI wiring beyond
-`go test`.
+function, every function body multiline, and no enum literal that already has a
+constant. One small package over `go/types`, so an app's gate is a five-line test
+and needs no CI wiring beyond `go test`.
 
 ## Commands
 
@@ -14,15 +14,19 @@ function, and every function body multiline. It is one small package over
 
 ## Conventions
 
-- **One exported entry point.** `Check(root) ([]Violation, error)` plus the
-  `Violation` type and the `Rules` string. Keep the surface this small; the
-  gate's value is that it is boring and stable.
-- **Skip what is not hand-written.** `_test.go`, generated files (a `DO NOT
-  EDIT` header, `*.gen.go`, `*.pb.go`, `mock_*`, `zz_generated*`) and
-  `vendor/`/`node_modules/`/`testdata` are exempt, so table tests keep their
-  idioms.
-- **Parse, never type-check.** `go/parser` only; the checker runs on any module
-  without building it.
+- **Two exported entry points.** `Check(root)` for the absolute rules and
+  `Run(Options)` when a repo needs the baseline or the tests; plus `Violation`
+  and the `Rules` string. Keep the surface this small.
+- **Skip what is not hand-written.** Generated files (a `DO NOT EDIT` header,
+  `*.gen.go`, `*.pb.go`, `mock_*`, `zz_generated*`) and
+  `vendor/`/`node_modules`/`testdata` are exempt. `_test.go` is exempt from the
+  shape rules, and from the literal rule unless `Options.IncludeTests` is set.
+- **The shape rules parse; the literal rule type-checks.** `go/packages` with
+  `NeedTypes`/`NeedTypesInfo` is what makes the literal rule quiet about SQL
+  identifiers, tags, flag names and log keys, so it is worth the `go list` the
+  gate already pays for.
+- **A literal rule needs an escape.** `//stylekit:allow <reason>` per line, and a
+  `<module>/.stylekit-baseline` file for a repo adopting it with history.
 - Every exported identifier is documented; tests use a temp module, not a real
   repo.
 

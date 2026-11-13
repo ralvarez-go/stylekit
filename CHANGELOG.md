@@ -2,6 +2,29 @@
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-11-13
+
+### Added
+
+- **The enum-literal rule**: a string literal whose static type is a named string type, carrying a value one of that
+  type's constants already carries, is reported as `file:line: enum literal "usd" in Currency, which has
+  finance.CurrencyUSD`. The check is type-aware (`golang.org/x/tools/go/packages` + `go/types`), so SQL identifiers,
+  struct tags, CLI flag names, log keys and the Excel vocabulary's spreadsheet words stay quiet — a plain `string`
+  literal is not an enum. An explicit conversion (`T("value")`, whose operand keeps its untyped type) is covered too, and
+  a const group whose first constant carries the type is followed through its untyped members, because Go leaves
+  `const ( A Kind = "a"; B = "b" )`'s `B` untyped.
+- `Run(Options)` with `Baseline` and `Update`: a repository adopts the rule at its current state, commits
+  `.stylekit-baseline`, and fails only on a duplicate it did not already carry. `Check(root)` is `Run` with defaults, so
+  every existing gate picks the rule up unchanged.
+- `Options.IncludeTests` extends the literal rule to `_test.go`, where fixtures are the likeliest place to spell a value
+  by hand. Off by default.
+- `//stylekit:allow <reason>` silences one finding on its line (or the line above), for a word that coincides with an
+  enum without meaning it.
+
+### Changed
+
+- The module now depends on `golang.org/x/tools` (the shape rules still parse; only the literal rule type-checks).
+
 ## [0.3.0] - 2026-11-07
 
 ### Changed
