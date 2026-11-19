@@ -7,7 +7,7 @@ and needs no CI wiring beyond `go test`.
 
 ## Commands
 
-- Test: `task test` / `task test:short`
+- Test: `task test` (race) / `task test:fast` (no race) / `task test:unit` (no containers)
 - Lint/fmt: `task lint`, `task fmt`; tidy: `task tidy`
 - Resolve from an empty cache: `task deps:check`
 - Tag a release: `task tag VERSION=x.y.z`

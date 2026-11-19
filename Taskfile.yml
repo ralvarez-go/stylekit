@@ -22,9 +22,12 @@ tasks:
     desc: Run all tests
     cmd: go test -race -count=1 {{.PKGS}}
 
-  test:short:
-    desc: Run tests without -race (faster feedback loop)
+  test:fast:
+    desc: Run every test without -race (faster feedback loop)
     cmd: go test -count=1 {{.PKGS}}
+  test:unit:
+    desc: Logic tests only; container-backed packages skip under -short
+    cmd: go test -short -count=1 {{.PKGS}}
 
   tidy:
     desc: Tidy and verify go.mod / go.sum
