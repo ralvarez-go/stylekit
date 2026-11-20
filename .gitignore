@@ -7,3 +7,6 @@ docs/internal/
 coverage.out
 coverage.html
 .opencode/skills/
+
+# rsk skill links (generated)
+.opencode/
