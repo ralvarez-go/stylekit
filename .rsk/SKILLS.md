@@ -2,7 +2,7 @@
 
 # Pinned skills
 
-## rsk-guide v0.5.2
+## rsk-guide v0.5.4
 
 Operator's summary of the `rsk` CLI: manage ralvaskills skills via the `.rsk/` manifest, bundles, global installs, and the `rsk mcp` server.
 
@@ -33,24 +33,24 @@ Invoke the full rsk-guide skill for: setting up a project manifest or bundle, ch
 
 Full guide: invoke the rsk-guide skill.
 
-## repo-tooling-architect v1.6.1
+## repo-tooling-architect v1.6.4
 
-Language-agnostic repo-root tooling: `.editorconfig`, `.gitignore`, version pins, task runner, minimal pre-commit, env files, Renovate, and agent instruction files.
+Repo-root tooling: `.editorconfig`, `.gitignore`, version pins, task runner, minimal pre-commit, env files, Renovate, agent instructions.
 
 ### Always-on rules
-- Add a tool only when all three hold: it pays back on day one, it costs less to install than to go without, and no language-native option covers it. When in doubt, skip.
+- Add a tool only when it pays back on day one, costs less than going without, and no language-native option covers it; when in doubt, skip.
 - Always include `.editorconfig` and `.gitignore`; trim `.gitignore` per language, starting from github/gitignore.
 - Local-only exclusions go in `.git/info/exclude` or `~/.gitignore_global`, not the repo `.gitignore`.
-- Pin tools in one committed file: `mise.toml` by default, `.prototools` as alternative. CI installs the same versions.
+- Pin tools in one committed file - `mise.toml` by default, `.prototools` as alternative; CI installs the same versions.
 - Skip a task runner for single-language projects; add one for multi-language, multi-service, or many multi-step commands.
 - Task (`Taskfile.yml`) is the default, just (`justfile`) the alternative; settle on one per repo.
-- Task names: `module[:submodule…]:verb[:target|mode]`. Verb right after the module; env and service are targets after the verb; unprefixed names only for repo-wide entry points. Full grammar is in `TASKFILE.md`. Stay flat until a module has 5+ tasks.
-- Pre-commit stays minimal: whitespace, EOF, large files, merge conflicts, YAML/JSON, gitleaks. Language linters run in the editor and in CI.
+- Task names: `module[:submodule…]:verb[:target|mode]` - verb after the module, env and service as targets, unprefixed only for repo-wide entry points (grammar in `TASKFILE.md`). Stay flat until a module has 5+ tasks.
+- Pre-commit stays minimal: whitespace, EOF, large files, merge conflicts, YAML/JSON, gitleaks; language linters run in the editor and CI.
 - Non-secret config: committed `.env` plus git-ignored `.env.local`, loaded by Task `dotenv:`. Real secrets come from an external secret manager.
 - `.gitignore` must include `.env.local`; audit any `.env*` pattern. No `direnv` unless you need auto-activation on `cd`.
-- Renovate is the default: minor and patch grouped weekly; security updates immediate; major bumps labeled, never auto-merged. Dependabot is an acceptable alternative for tiny single-language repos.
-- CI defaults to GitHub Actions; `act` is an opt-in free local runner (e.g. when Actions billing blocks). Wire it as one `ci:local` task with a gitignored `.secrets`.
-- `AGENTS.md` is the single source; `CLAUDE.md` stays thin (`@AGENTS.md` plus Claude-only lines), and a nested `AGENTS.md` exists only when that package has its own commands or rules. Aim for under ~150 lines in `AGENTS.md`.
+- Renovate is the default: minor and patch grouped weekly, security immediate, major bumps labeled and never auto-merged; Dependabot suits tiny single-language repos.
+- CI defaults to GitHub Actions; `act` is an opt-in free local runner (when billing blocks), wired as one `ci:local` task with a gitignored `.secrets`.
+- `AGENTS.md` is the single source; `CLAUDE.md` stays thin (`@AGENTS.md` plus Claude-only lines); a nested `AGENTS.md` only when that package has its own commands or rules. Aim for under ~150 lines in `AGENTS.md`.
 
 ### Hard constraints
 - Never copy a whole GitHub `.gitignore` default that covers languages you don't use.
@@ -61,52 +61,52 @@ Language-agnostic repo-root tooling: `.editorconfig`, `.gitignore`, version pins
 - Major dependency bumps are never auto-merged.
 - Don't reimplement the pipeline as shell scripts; run the real workflow file with `act`.
 
-Invoke the full skill when: scaffolding or auditing a repo's tooling layer; choosing version pins, task runner, hooks, env files, or Renovate; writing `AGENTS.md` or `CLAUDE.md`; naming or renaming Taskfile tasks.
+Invoke the full skill when: scaffolding or auditing a repo's tooling layer, choosing pins, task runner, hooks, env files or Renovate, writing `AGENTS.md`/`CLAUDE.md`, or naming Taskfile tasks.
 
 Full guide: invoke the repo-tooling-architect skill.
 
-## go-architect v1.20.1
+## go-architect v1.20.3
 
-Go 1.27.3 standards: enums, struct layout, interfaces, concurrency, errors, DB access, packages, linting, go.work and app-repo layout.
+Go 1.27.3: enums, struct layout, interfaces, concurrency, errors, DB access, packages, lint, go.work, app-repo layout.
 
 ### Always-on rules
 - Enums: named type, `iota`, `String()`; `1 << iota` for bitmasks.
 - Export sentinel errors for `errors.Is`; `errors.Join` to aggregate; wrap with `fmt.Errorf("op: %w")`.
-- One block per kind for package-level `type`/`const`/`var`; order type → const → var → func.
-- A literal used more than once becomes a named constant.
+- One block per kind at package level; order type → const → var → func.
+- A literal used twice becomes a named constant.
 - Order struct fields largest → smallest; `New...` constructors; functional options for complex setup.
-- Typed structs over `map[string]any`. Prefer stdlib: `cmp`, `slices`, `maps`, `iter`, `log/slog`, `net.JoinHostPort` — never `fmt.Sprintf("%s:%d", …)` for host:port.
-- Define interfaces where used, 1–3 methods; accept interfaces, return concrete structs.
-- Return `iter.Seq[T]` for large, short-circuitable or cursor-backed sequences; `[]T` for small bounded results.
+- Typed structs over `map[string]any`; prefer stdlib (`cmp`, `slices`, `maps`, `iter`, `log/slog`); host:port via `net.JoinHostPort`, never `fmt.Sprintf`.
+- Define interfaces where used, 1-3 methods; accept interfaces, return concrete types.
+- `iter.Seq[T]` for large, short-circuitable or cursor-backed sequences; `[]T` for small bounded results.
 - Embed `sync.RWMutex` directly above the fields it guards; `sync.WaitGroup.Go`; `time.Minute`, not `time.Second * 60`.
 - `context.Context` first parameter for blocking or I/O; `signal.NotifyContext` for shutdown.
-- Tests: table-driven, `package x_test`, `t.Parallel()`, `t.Helper()` first in helpers, `t.TempDir()`, `testing/synctest` for async code.
-- DB: sqlc by default, generated code committed, CI fails on drift; never hand-edit the generated output. sqlx + `//go:embed` only where sqlc cannot express the query. Don't mix the two in one package.
+- Tests: table-driven, `package x_test`, `t.Parallel()`, `t.Helper()`, `t.TempDir()`, `testing/synctest` for async.
+- DB: sqlc by default, generated code committed and drift-checked; never hand-edit it; sqlx + `//go:embed` only where sqlc cannot express the query; never mix the two in one package.
 - DI through constructors; container only at the composition root; libraries expose `New(deps...)` and never import fx or wire.
-- Lint: golangci-lint v2 (the skill's golangci.yml template); `gofmt` + `goimports`; `go fix` periodically.
+- Lint: golangci-lint v2 (the skill's template); `gofmt` + `goimports`; `go fix` periodically.
 - Dead code: `deadcode -test ./...`; confirm each hit before deleting.
-- Packages: short, lowercase, named for what they provide; `shared`/`common`/`types`/`model` are catch-alls. One tiny top-level vocabulary package (`money`, `permission`, or the domain) for cross-context values and pure rules; `pkg/*` only when an external module imports it, otherwise `internal/`.
+- Packages: short, lowercase, named for what they provide; `shared`/`common`/`types`/`model` are catch-alls. One small top-level vocabulary package for cross-context values and pure rules; `pkg/*` only when an external module imports it, otherwise `internal/`.
 - Per binary: thin `cmd/` main; composition root in `internal/<service>`.
-- No root layer bucket (`internal/app`, `application`, `services`, `core`, `domain`, `shared`): name each package for what it does; `internal/` is the privacy boundary, not a layer.
-- Adapters: `<ctx>/postgres/` for the store, `<ctx>/client/<protocol>/` for outbound (`client/rest`, `client/grpc`), `<ctx>/<protocol>/` for inbound handlers (`mcp/`); no `remote/`, `transport/` or `handler/` folders, and servers stay app-level (`internal/api`, `internal/grpcserver`).
+- No root layer bucket (`internal/app`, `application`, `services`, `core`, `domain`, `shared`); name each package for what it does; `internal/` is a privacy boundary, not a layer.
+- Adapters: `<ctx>/postgres/`, `<ctx>/client/<protocol>/` outbound, `<ctx>/<protocol>/` inbound; no `remote/`, `transport/` or `handler/` folders; servers stay app-level (`internal/api`, `internal/grpcserver`).
 
 ### Hard constraints
 - Never embed `context.Context` in a struct.
 - Never force a type assertion on an error; use `ok` or `errors.As`.
 - Never use panic as control flow; panic only at init.
-- Ports live in the context root package; a `port/` folder only survives a cycle or a cross-context contract, and is then named for the contract (`coreapi`). `adapter`/`adapters` are never folder names.
-- golangci `exclusions.rules[].path` is a regex: `(a|b)` matches, `{a,b}` silently matches nothing, and a stale path after a rename disables the rule.
+- Ports live in the context root; a `port/` folder only for a cycle or a cross-context contract, then named for the contract (`coreapi`). `adapter`/`adapters` are never folder names.
+- golangci `exclusions.rules[].path` is a regex: `(a|b)` matches, `{a,b}` matches nothing, a stale path disables the rule.
 - Never name a package `util`, `common`, `helpers`, `shared`, `types` or `model`. No `init()`, no global state.
 - Never name another context's exported type in a port signature; use the shared vocabulary or a consumer-local interface.
 - Never build SQL by string concatenation; always bind parameters.
 - No anonymous interfaces: name every capability interface.
 - Never use `use .` as the only `go.work` entry.
 
-Invoke the full skill when: writing, reviewing or scaffolding Go code, or deciding where a Go module and its SPA live in a repo.
+Invoke the full skill when: writing, reviewing or scaffolding Go code, or placing a Go module and its SPA.
 
 Full guide: invoke the go-architect skill.
 
-## docs-architect v1.2.1
+## docs-architect v1.2.2
 
 Purpose: one `docs/` tree where the folder is the doc type, frontmatter is the state, and moving a file is a state change.
 
@@ -133,13 +133,13 @@ Purpose: one `docs/` tree where the folder is the doc type, frontmatter is the s
 - Never reuse an ADR number. Keep `adr/` flat; no per-project subfolder there.
 - Create a per-project subfolder inside a type only after ~10 files of that type.
 - Migrate: propose moves and renames, wait for approval, then move.
-- Stale work is pruned, not archived: a backlog item unmoved for 2–3 months is deleted or demoted, and drafts older than 2 months are promoted or deleted.
+- Stale work is pruned, not archived: a backlog item unmoved for 2-3 months is deleted or demoted, and drafts older than 2 months are promoted or deleted.
 - Never duplicate these conventions in `CLAUDE.md`/`AGENTS.md`; point them at `docs/`.
 
 Invoke the full skill when: setting up `docs/`, writing a plan/design/ADR/review, triaging a backlog, or reorganizing an existing docs folder.
 Full guide: invoke the docs-architect skill.
 
-## commit-author v1.12.1
+## commit-author v1.12.2
 
 Write Conventional Commits messages from a staged diff. Activates only when the user explicitly asks to commit or write the message.
 
@@ -164,7 +164,7 @@ Invoke the full skill when: the user wants a commit message or asks to commit, a
 
 Full guide: invoke the commit-author skill.
 
-## token-economy v1.1.1
+## token-economy v1.1.3
 
 Spend tokens where they buy accuracy. Cut what persists (context, cache, always-loaded instructions) before what is said.
 
@@ -178,7 +178,7 @@ Spend tokens where they buy accuracy. Cut what persists (context, cache, always-
 - No pasted long output: run the command, or write to a file and read a range. Crop screenshots.
 - Replies lead with the result; no recap, no narration.
 - One task per session; carry it over in a handoff note, not the transcript.
-- Two-failure rule: second failed attempt at the same thing, stop and escalate.
+- Two-failure rule: second failed attempt at the same thing, stop and escalate. Before a third fix, write down the premise the failed fixes share and test it directly.
 - Lookups of 1-3 tool calls stay inline; delegate only with a brief (goal, ruled out, where to look, output shape, word cap).
 - Mechanical work (renames, checklist audits, repeated edits): script first, else cheap worker per batch. Verify with a command, not the worker's word.
 - Default Sonnet at medium effort; escalate via subagent, then fresh session with handoff note. Switch model in place only while context is small.
@@ -197,7 +197,7 @@ Spend tokens where they buy accuracy. Cut what persists (context, cache, always-
 
 Full guide: invoke the token-economy skill.
 
-## adhd-mode v1.0.1
+## adhd-mode v1.0.3
 
 Reply shape for a reader with ADHD: act first, small steps, visible state.
 
@@ -221,7 +221,7 @@ Invoke the full skill when: the user says "adhd mode" or invokes /adhd-mode, or 
 
 Full guide: invoke the adhd-mode skill.
 
-## test-designer v1.1.0
+## test-designer v1.1.1
 
 Test suite design: logic tests separated from e2e tests, no time-based waiting, injectable clocks, readiness-gated e2e, redundancy pruning, flake triage.
 
