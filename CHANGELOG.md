@@ -1,6 +1,12 @@
 # Changelog
 
 ## [Unreleased]
+## [0.5.0] - 2026-11-21
+### Added
+- **The context-accessor rule**: a package-level func named `WithX` whose first parameter and first
+  result are `context.Context` is reported. `With` is the option prefix, so a context accessor takes
+  the stdlib shape (`ContextWithX`); a method and a real option (`WithClock(…) Option`) are not
+  reported.
 
 ## [0.4.0] - 2026-11-13
 

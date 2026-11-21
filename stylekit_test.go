@@ -90,3 +90,46 @@ func writeFile(t *testing.T, dir, name, content string) {
 		t.Fatalf("write %s: %v", name, err)
 	}
 }
+
+// TestCheckFlagsWithOnAContext asserts the context-accessor rule: a package-level
+// func named WithX that takes and returns a context is reported, and the option
+// prefix, the stdlib shape and a method are not.
+func TestCheckFlagsWithOnAContext(t *testing.T) {
+	t.Parallel()
+	dir := newModule(t)
+	writeFile(t, dir, "ctx.go", `package ctx
+
+import (
+	"context"
+	"time"
+)
+
+func WithCaller(ctx context.Context) context.Context {
+	return ctx
+}
+
+func ContextWithCaller(ctx context.Context) context.Context {
+	return ctx
+}
+
+func WithClock(d time.Duration) string {
+	return d.String()
+}
+
+type S struct{}
+
+func (s S) WithCaller(ctx context.Context) context.Context {
+	return ctx
+}
+`)
+	violations, err := stylekit.Check(dir)
+	if err != nil {
+		t.Fatalf("check: %v", err)
+	}
+	if len(violations) != 1 {
+		t.Fatalf("violations = %d, want 1: %v", len(violations), violations)
+	}
+	if violations[0].Kind != "With on a context" {
+		t.Errorf("kind = %q, want %q", violations[0].Kind, "With on a context")
+	}
+}

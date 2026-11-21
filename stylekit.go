@@ -192,6 +192,7 @@ func inspect(
 
 	if !test {
 		out = append(out, inspectShape(fset, f, rel)...)
+		out = append(out, inspectWithContext(fset, f, rel, info)...)
 	}
 
 	if includeTests || !test {
@@ -242,6 +243,38 @@ func inspectShape(fset *token.FileSet, f *ast.File, rel string) []Violation {
 	})
 
 	return out
+}
+
+// inspectWithContext reports a package-level func that names a context value
+// WithX. With is the option prefix in this house, so one identifier means two
+// things; the context accessor takes the stdlib shape, ContextWithX.
+func inspectWithContext(fset *token.FileSet, f *ast.File, rel string, info *types.Info) []Violation {
+	var out []Violation
+	for _, decl := range f.Decls {
+		fn, ok := decl.(*ast.FuncDecl)
+		if !ok || fn.Recv != nil || !strings.HasPrefix(fn.Name.Name, "With") {
+			continue
+		}
+		params, results := fn.Type.Params, fn.Type.Results
+		if params == nil || results == nil || len(params.List) == 0 || len(results.List) == 0 {
+			continue
+		}
+		if !isContextType(info.TypeOf(params.List[0].Type)) || !isContextType(info.TypeOf(results.List[0].Type)) {
+			continue
+		}
+		out = append(out, Violation{File: rel, Kind: "With on a context", Line: fset.Position(fn.Pos()).Line})
+	}
+	return out
+}
+
+// isContextType reports whether t is context.Context, however it was imported.
+func isContextType(t types.Type) bool {
+	named, ok := t.(*types.Named)
+	if !ok {
+		return false
+	}
+	obj := named.Obj()
+	return obj.Pkg() != nil && obj.Pkg().Path() == "context" && obj.Name() == "Context"
 }
 
 // enumConstants maps a named string type to the constants that carry each of its

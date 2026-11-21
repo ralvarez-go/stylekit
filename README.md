@@ -23,6 +23,9 @@ func TestNoStyleViolations(t *testing.T) {
 - **No anonymous structs.** Name them — local when the use is single, at package
   scope when it is data. Empty `struct{}` (a set) is fine.
 - **No `const` inside a function.** Hoist it to package scope.
+- **A context accessor is `ContextWithX`, not `WithX`.** `With` is the option prefix in this house, so
+  one identifier would mean two things; a package-level func that takes and returns a
+  `context.Context` must use the stdlib shape.
 - **Function bodies are always multiline**, even a one-statement `return`.
 - **No enum literal that has a constant.** A string literal whose static type is
   a named string type, carrying a value one of that type's constants already
