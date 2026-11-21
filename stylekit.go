@@ -23,7 +23,7 @@ import (
 )
 
 // Rules names the rules Check enforces, for a failure message.
-const Rules = "no anonymous structs, no const inside a function, multiline bodies, no enum literal that has a constant"
+const Rules = "no anonymous structs, no const inside a function, multiline bodies, no enum literal that has a constant, a context accessor is ContextWithX"
 
 const (
 	// allowDirective silences one finding: put `//stylekit:allow <reason>` on

@@ -1,6 +1,9 @@
 # Changelog
 
 ## [Unreleased]
+## [0.5.1] - 2026-11-21
+### Changed
+- `Rules` names the context-accessor rule, so a failing test says what it enforces.
 ## [0.5.0] - 2026-11-21
 ### Added
 - **The context-accessor rule**: a package-level func named `WithX` whose first parameter and first
