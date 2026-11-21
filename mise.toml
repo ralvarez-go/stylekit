@@ -1,11 +1,11 @@
 [tools]
 "github:ralvarez-ai/ralvaskills" = "3.9.1"
-"go:golang.org/x/tools/cmd/deadcode" = "0.51.0"
-go = "1.27.3"
+"go:golang.org/x/tools/cmd/deadcode" = "0.53.0"
+go = "1.27.4"
 task = "3.52.0"
-golangci-lint = "2.14.0"
+golangci-lint = "2.15.0"
 # Built from source (go: backend) so the binary matches the toolchain Go: the
 # prebuilt github: release is compiled with an older Go and refuses go 1.27 directives.
-"go:github.com/dkorunic/betteralign/cmd/betteralign" = "0.15.4"
-"go:golang.org/x/tools/cmd/goimports" = "0.48.0"
+"go:github.com/dkorunic/betteralign/cmd/betteralign" = "0.16.1"
+"go:golang.org/x/tools/cmd/goimports" = "0.53.0"
 trivy = "0.72.0"
