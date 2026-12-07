@@ -81,3 +81,9 @@ version = 2
   commit = "cb88a6e6872a296befad6198cd1897c1bcfe7c18"
   tree = "48b28ad75dddcd62a3859311cbc045507f3a8f1c"
   path = "skills/languages/go/go-library-builder"
+
+[[skills]]
+  name = "comment-hygiene"
+  version = "0.1.0"
+  source = "@ralvarez-ai/ralvaskills"
+  transport = "registry"
