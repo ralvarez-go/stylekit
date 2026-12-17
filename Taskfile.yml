@@ -20,14 +20,14 @@ tasks:
 
   test:
     desc: Run all tests
-    cmd: go test -race -count=1 {{.PKGS}}
+    cmd: go test -race -count=1 {{.PKGS}} -p 2 -parallel 2
 
   test:fast:
     desc: Run every test without -race (faster feedback loop)
-    cmd: go test -count=1 {{.PKGS}}
+    cmd: go test -count=1 {{.PKGS}} -p 2 -parallel 2
   test:unit:
     desc: Logic tests only; container-backed packages skip under -short
-    cmd: go test -short -count=1 {{.PKGS}}
+    cmd: go test -short -count=1 {{.PKGS}} -p 2 -parallel 2
 
   tidy:
     desc: Tidy and verify go.mod / go.sum
