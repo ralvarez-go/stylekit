@@ -133,3 +133,23 @@ func (s S) WithCaller(ctx context.Context) context.Context {
 		t.Errorf("kind = %q, want %q", violations[0].Kind, "With on a context")
 	}
 }
+
+// TestGatePassesACleanModule runs the gate the way a consumer's style test
+// does: it must stay silent on a module with no violation.
+func TestGatePassesACleanModule(t *testing.T) {
+	t.Parallel()
+
+	dir := newModule(t)
+	writeFile(t, dir, "clean.go", `package clean
+
+type Named struct {
+	A int
+}
+
+func F() int {
+	return 1
+}
+`)
+
+	stylekit.Gate(t, dir)
+}

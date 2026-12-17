@@ -18,6 +18,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"testing"
 
 	"golang.org/x/tools/go/packages"
 )
@@ -72,6 +73,50 @@ func (v Violation) String() string {
 // file then line.
 func Check(root string) ([]Violation, error) {
 	return Run(Options{Root: root})
+}
+
+// Gate runs Check on root and fails tb with every violation, one per line, so a
+// module's style test is a single call. It is the shared form of the
+// internal/stylecheck package the consumers keep copying.
+func Gate(tb testing.TB, root string) {
+	tb.Helper()
+
+	violations, err := Check(root)
+	if err != nil {
+		tb.Fatalf("stylekit: scan %s: %v", root, err)
+	}
+	if len(violations) == 0 {
+		return
+	}
+
+	var b strings.Builder
+	for _, v := range violations {
+		b.WriteString(v.String())
+		b.WriteByte('\n')
+	}
+
+	tb.Fatalf("Go style violations (%s):\n%s", Rules, b.String())
+}
+
+// TestMain runs the gate on root before the package's tests and exits non-zero
+// when it finds a violation, so a module fails even when no style test runs:
+//
+//	func TestMain(m *testing.M) { stylekit.TestMain(m, "../..") }
+func TestMain(m *testing.M, root string) {
+	violations, err := Check(root)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "stylekit: scan %s: %v\n", root, err)
+		os.Exit(1)
+	}
+	if len(violations) > 0 {
+		fmt.Fprintf(os.Stderr, "Go style violations (%s):\n", Rules)
+		for _, v := range violations {
+			fmt.Fprintln(os.Stderr, v.String())
+		}
+		os.Exit(1)
+	}
+
+	os.Exit(m.Run())
 }
 
 // Run loads the module under Options.Root and returns its new violations,
