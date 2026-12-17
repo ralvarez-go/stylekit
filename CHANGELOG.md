@@ -1,6 +1,13 @@
 # Changelog
 
 ## [Unreleased]
+## [0.6.0] - 2026-12-17
+### Added
+- **`Gate(tb, root)`**: runs `Check` and fails the test with every violation, the shared form of
+  the `internal/stylecheck` package the consumers keep copying.
+- **`TestMain(m, root)`**: runs the gate before a package's tests, so a module without a style
+  test still fails.
+
 ## [0.5.1] - 2026-11-21
 ### Changed
 - `Rules` names the context-accessor rule, so a failing test says what it enforces.
