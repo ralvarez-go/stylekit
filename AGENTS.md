@@ -11,6 +11,7 @@ and needs no CI wiring beyond `go test`.
 - Lint/fmt: `task lint`, `task fmt`; tidy: `task tidy`
 - Resolve from an empty cache: `task deps:check`
 - Tag a release: `task tag VERSION=x.y.z`
+- `task scan:deps` — osv-scanner over every lockfile, all ecosystems (advisory; needs network).
 
 ## Conventions
 
