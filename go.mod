@@ -1,7 +1,6 @@
 module go.ralva.dev/stylekit
 
-go 1.27.1
-
+go 1.27.4
 require golang.org/x/tools v0.54.0
 
 require (
