@@ -26,11 +26,11 @@ tasks:
     cmd: go test -race -count=1 {{.PKGS}} -p {{.TEST_P | default "2"}} -parallel {{.TEST_PARALLEL | default "2"}}
 
   test:fast:
-    desc: Run every test without -race (faster feedback loop)
-    cmd: go test -count=1 {{.PKGS}} -p {{.TEST_P | default "2"}} -parallel {{.TEST_PARALLEL | default "2"}}
+    desc: Run every test with -race
+    cmd: go test -race -count=1 {{.PKGS}} -p {{.TEST_P | default "2"}} -parallel {{.TEST_PARALLEL | default "2"}}
   test:unit:
     desc: Logic tests only; container-backed packages skip under -short
-    cmd: go test -short -count=1 {{.PKGS}} -p {{.TEST_P | default "2"}} -parallel {{.TEST_PARALLEL | default "2"}}
+    cmd: go test -race -short -count=1 {{.PKGS}} -p {{.TEST_P | default "2"}} -parallel {{.TEST_PARALLEL | default "2"}}
 
   tidy:
     desc: Tidy and verify go.mod / go.sum
@@ -56,6 +56,16 @@ tasks:
   fmt:
     desc: Format code with goimports (stdlib -> third-party -> local)
     cmd: goimports -w -local go.ralva.dev/stylekit .
+
+  fmt:check:
+    desc: Fail when the code is not goimports-clean
+    cmd: |
+      out=$(goimports -l -local go.ralva.dev/stylekit .)
+      if [ -n "$out" ]; then
+        printf '%s\n' "$out"
+        echo 'run: task fmt'
+        exit 1
+      fi
 
   # Linting
 
@@ -124,11 +134,12 @@ tasks:
   # Convenience
 
   check:
-    desc: Run fmt -> align:fix -> lint -> scan (full pre-commit gate)
+    desc: Run fmt:check -> align:check -> lint -> test -> scan (full pre-commit gate)
     cmds:
-      - task: fmt
-      - task: align:fix
+      - task: fmt:check
+      - task: align:check
       - task: lint
+      - task: test
       - task: scan
 
   # ci.yml is workflow_dispatch only, so nothing runs on a billed GitHub-hosted

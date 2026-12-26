@@ -212,17 +212,9 @@ linters:
       detect-opposite: true
 
     gosec:
+      # Run all gosec rules except G104, which duplicates errcheck.
       excludes:
         - G104 # Duplicate of errcheck
-      includes:
-        - G201 # SQL injection
-        - G202 # SQL injection
-        - G204 # Command injection
-        - G301 # File permissions
-        - G302 # File permissions
-        - G304 # File inclusion
-        - G401 # Weak crypto
-        - G402 # TLS InsecureSkipVerify
 
     errorlint:
       errorf: true
